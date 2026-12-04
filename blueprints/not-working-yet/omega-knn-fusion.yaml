@@ -1,0 +1,73 @@
+# NOT WORKING YET on production (tested 2026-12-02).
+# Create is refused (400):
+#   invalid blueprint: incompatible contracts on edge `classifier.out` -> `fusion.in`:
+#   MultiModalPrompt cannot accept values of Record
+# Workaround: run Omega + kNN as one agent and send its verdicts to the LLM in a second
+# request (see the capture -> interpretation-agent example in the README).
+
+name: Omega + kNN -> Newton-Fusion 1.0 (custom)
+description: >
+  The "Omega + kNN decides, the LLM explains" mixture as one blueprint: Omega
+  embeds each window, a kNN ClassifierNode predicts the state, and Newton-Fusion 1.0 is
+  meant to explain the verdict. With today's nodes the only possible wiring is
+  the classifier's Record output straight into the LLM's MultiModalPrompt input;
+  there is no records -> prompt node in between. Kept to record what the
+  platform says when you try.
+
+values:
+  timestamp_column: null
+  data_columns: null
+  window_size: 256
+  step_size: 256
+  states: [normal, fault]
+
+models:
+  encoder: "newton-omega-1-5-safetensors"
+  classification_head:
+  fusion: "newton-fusion-1-0"
+
+connectors:
+  source:
+    key: RecordsSource
+    config:
+      format: csv
+      timestamp_column: ${values.timestamp_column}
+      data_columns: [{ dtype: f32, names: "${values.data_columns}" }]
+  sink:
+    key: TextSink
+    config:
+      format: plain
+
+nodes:
+  window:
+    key: WindowingNode
+    config:
+      window_size: ${values.window_size}
+      step_size: ${values.step_size}
+
+  encoder:
+    key: OmegaEncoderNode
+    config:
+      model: ${models.encoder}
+
+  classifier:
+    key: ClassifierNode
+    config:
+      model: ${models.classification_head}
+      strategy: knn
+      k_neighbors: 5
+
+  fusion:
+    key: NewtonFusionModelNode
+    config:
+      model: ${models.fusion}
+      max_new_tokens: 1024
+
+graph:
+  edges:
+    - { from: source.out, to: window.in }
+    - { from: window.out, to: encoder.in }
+    - { from: encoder.out, to: classifier.in }
+    # Record -> MultiModalPrompt: no node exists to bridge this.
+    - { from: classifier.out, to: fusion.in }
+    - { from: fusion.out, to: sink.in }

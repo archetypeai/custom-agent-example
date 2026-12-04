@@ -1,0 +1,5 @@
+.env
+results/
+/*.json
+__pycache__/
+.DS_Store

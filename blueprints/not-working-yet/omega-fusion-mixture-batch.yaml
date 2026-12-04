@@ -1,0 +1,126 @@
+# NOT WORKING YET on production (tested 2026-12-02).
+# Creates and packages, but a batch session with two sources does not run:
+#   - two named source connectors: 400 invalid_request_body
+#     (body does not match the expected schema)
+#   - both files in one `source` list: the job fails after "Parsing blueprint" with
+#     "internal error" and the session stays `running`
+# Workaround: run the Omega branch and the video branch as two agents.
+
+name: Omega + Newton-Fusion 1.0 Mixture, batch (custom)
+description: >
+  Batch variant of the Omega + LLM mixture. The LLM branch ends the way the
+  canonical MGA blueprint does (ManualGenerationResultsParserNode -> RecordsSink
+  json/per-request) instead of a text sink, which doesn't run in batch, so a
+  failure here comes from the model mix rather than the sink. The parser expects
+  MGA's step format, so the LLM branch keeps MGA's default system prompt.
+
+values:
+  # --- Omega branch ---
+  timestamp_column: null
+  data_columns: null
+  window_size: 256
+  step_size: 256
+  # --- Fusion branch ---
+  prompt: "Generate a concise, ordered list of distinct steps with 10 steps or less."
+  max_frames: 32
+  size: 224
+  reader_batch_size: 64
+  max_new_tokens: 4096
+  # Leave GPU room for the Omega encoder on the same worker.
+  gpu_memory_utilization: 0.8
+
+models:
+  encoder: "newton-omega-1-5-safetensors"
+  whisper: "whisper-base"
+  fusion: "newton-fusion-1-0"
+
+connectors:
+  records_source:
+    key: RecordsSource
+    config:
+      format: csv
+      timestamp_column: ${values.timestamp_column}
+      data_columns: [{ dtype: f32, names: "${values.data_columns}" }]
+  video_source:
+    key: MultiModalSource
+    config:
+      default_text: ${values.prompt}
+  embeddings_sink:
+    key: RecordsSink
+    config:
+      format: jsonl
+  steps_sink:
+    key: RecordsSink
+    config:
+      format: json/per-request
+
+nodes:
+  # --- Omega branch ---
+  window:
+    key: WindowingNode
+    config:
+      window_size: ${values.window_size}
+      step_size: ${values.step_size}
+
+  encoder:
+    key: OmegaEncoderNode
+    config:
+      model: ${models.encoder}
+
+  # --- Fusion branch ---
+  splitter:
+    key: SplitterNode
+
+  video_reader:
+    key: VideoReaderNode
+    config:
+      max_frames: ${values.max_frames}
+      size: ${values.size}
+      batch_size: ${values.reader_batch_size}
+
+  video_preprocessor:
+    key: VideoPreprocessorNode
+
+  audio_reader:
+    key: AudioReaderNode
+
+  whisper:
+    key: WhisperModelNode
+    config:
+      model: ${models.whisper}
+
+  prompt:
+    key: ManualGenerationPromptGeneratorNode
+
+  fusion:
+    key: NewtonFusionModelNode
+    config:
+      model: ${models.fusion}
+      max_new_tokens: ${values.max_new_tokens}
+      max_seq_len: 24576
+      gpu_memory_utilization: ${values.gpu_memory_utilization}
+
+  parser:
+    key: ManualGenerationResultsParserNode
+    config:
+      compute_stats: false
+      output_frame_indices: true
+
+graph:
+  edges:
+    # Omega branch
+    - { from: records_source.out, to: window.in }
+    - { from: window.out, to: encoder.in }
+    - { from: encoder.out, to: embeddings_sink.in }
+    # Fusion branch
+    - { from: video_source.text, to: prompt.instruction }
+    - { from: video_source.video, to: splitter.in }
+    - { from: splitter.left, to: video_reader.in }
+    - { from: splitter.right, to: audio_reader.in }
+    - { from: video_reader.out, to: video_preprocessor.in }
+    - { from: audio_reader.out, to: whisper.in }
+    - { from: video_preprocessor.out, to: prompt.video }
+    - { from: whisper.out, to: prompt.audio }
+    - { from: prompt.out, to: fusion.in }
+    - { from: fusion.out, to: parser.in }
+    - { from: parser.out, to: steps_sink.in }

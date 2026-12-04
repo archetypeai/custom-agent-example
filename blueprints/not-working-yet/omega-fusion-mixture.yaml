@@ -1,0 +1,121 @@
+# NOT WORKING YET on production (tested 2026-12-02).
+# Creates and packages, but cannot be served (400): this blueprint cannot be served: it
+#   needs exactly one source and one sink ...
+# Workaround: run the Omega branch and the video branch as two agents.
+
+name: Omega + Newton-Fusion 1.0 Mixture (custom)
+description: >
+  Model-mixture blueprint: two independent branches in one graph. Sensor records
+  are windowed and embedded by the Omega encoder; a video (frames + Whisper
+  transcript) and an instruction are answered by Newton-Fusion 1.0. No node bridges
+  records and an LLM prompt, so the branches share no stream. Two sources and two
+  sinks, so it cannot be served (serving needs exactly one of each).
+
+values:
+  # --- Omega branch ---
+  timestamp_column: null
+  data_columns: null
+  window_size: 256
+  step_size: 256
+  # --- Fusion branch ---
+  prompt: "Summarize what happens in this video as a short numbered list of steps."
+  system_message: >
+    You are a careful video analyst. Watch the whole video and listen to its audio.
+    Answer the instruction using only what is shown or said in the video. Be concise.
+  max_frames: 32
+  size: 224
+  reader_batch_size: 64
+  max_new_tokens: 4096
+  # Leave GPU room for the Omega encoder on the same worker.
+  gpu_memory_utilization: 0.8
+
+models:
+  encoder: "newton-omega-1-5-safetensors"
+  whisper: "whisper-base"
+  fusion: "newton-fusion-1-0"
+
+connectors:
+  records_source:
+    key: RecordsSource
+    config:
+      format: csv
+      timestamp_column: ${values.timestamp_column}
+      data_columns: [{ dtype: f32, names: "${values.data_columns}" }]
+  video_source:
+    key: MultiModalSource
+    config:
+      default_text: ${values.prompt}
+  embeddings_sink:
+    key: RecordsSink
+    config:
+      format: jsonl
+  text_sink:
+    key: TextSink
+    config:
+      format: plain
+
+nodes:
+  # --- Omega branch ---
+  window:
+    key: WindowingNode
+    config:
+      window_size: ${values.window_size}
+      step_size: ${values.step_size}
+
+  encoder:
+    key: OmegaEncoderNode
+    config:
+      model: ${models.encoder}
+
+  # --- Fusion branch ---
+  splitter:
+    key: SplitterNode
+
+  video_reader:
+    key: VideoReaderNode
+    config:
+      max_frames: ${values.max_frames}
+      size: ${values.size}
+      batch_size: ${values.reader_batch_size}
+
+  video_preprocessor:
+    key: VideoPreprocessorNode
+
+  audio_reader:
+    key: AudioReaderNode
+
+  whisper:
+    key: WhisperModelNode
+    config:
+      model: ${models.whisper}
+
+  prompt:
+    key: ManualGenerationPromptGeneratorNode
+    config:
+      system_message: ${values.system_message}
+
+  fusion:
+    key: NewtonFusionModelNode
+    config:
+      model: ${models.fusion}
+      max_new_tokens: ${values.max_new_tokens}
+      max_seq_len: 24576
+      gpu_memory_utilization: ${values.gpu_memory_utilization}
+
+graph:
+  edges:
+    # Omega branch
+    - { from: records_source.out, to: window.in }
+    - { from: window.out, to: encoder.in }
+    - { from: encoder.out, to: embeddings_sink.in }
+    # Fusion branch
+    - { from: video_source.text, to: prompt.instruction }
+    - { from: video_source.video, to: splitter.in }
+    - { from: splitter.left, to: video_reader.in }
+    - { from: splitter.right, to: audio_reader.in }
+    - { from: video_reader.out, to: video_preprocessor.in }
+    - { from: audio_reader.out, to: whisper.in }
+    - { from: video_preprocessor.out, to: prompt.video }
+    - { from: whisper.out, to: prompt.audio }
+    - { from: prompt.out, to: fusion.in }
+    - { from: fusion.out, to: text_sink.in }

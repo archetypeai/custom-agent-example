@@ -1,0 +1,203 @@
+{
+ "contract": "ad-role-files/v1",
+ "step_ms": 180000,
+ "channels": [
+  "xmeas_1",
+  "xmeas_2",
+  "xmeas_3",
+  "xmeas_4",
+  "xmeas_5",
+  "xmeas_6",
+  "xmeas_7",
+  "xmeas_8",
+  "xmeas_9",
+  "xmeas_10",
+  "xmeas_11",
+  "xmeas_12",
+  "xmeas_13",
+  "xmeas_14",
+  "xmeas_15",
+  "xmeas_16",
+  "xmeas_17",
+  "xmeas_18",
+  "xmeas_19",
+  "xmeas_20",
+  "xmeas_21",
+  "xmeas_22",
+  "xmv_1",
+  "xmv_2",
+  "xmv_3",
+  "xmv_4",
+  "xmv_5",
+  "xmv_6",
+  "xmv_7",
+  "xmv_8",
+  "xmv_9",
+  "xmv_10",
+  "xmv_11"
+ ],
+ "timestamp_column": "timestamp",
+ "label_column": "label",
+ "labels": [
+  "normal",
+  "anomaly"
+ ],
+ "timestamp_format": "epoch seconds, 3 decimals",
+ "decimals": 4,
+ "seam_s": 86400,
+ "zscore_stats": "zscore_stats.json",
+ "scale_by": null,
+ "library": [
+  {
+   "file": "library/normal_25h_run01__seg0.csv",
+   "recording": "normal_25h_run01",
+   "segment": 0,
+   "rows": 500
+  },
+  {
+   "file": "library/normal_25h_run02__seg0.csv",
+   "recording": "normal_25h_run02",
+   "segment": 0,
+   "rows": 500
+  },
+  {
+   "file": "library/normal_25h_run03__seg0.csv",
+   "recording": "normal_25h_run03",
+   "segment": 0,
+   "rows": 500
+  },
+  {
+   "file": "library/normal_25h_run04__seg0.csv",
+   "recording": "normal_25h_run04",
+   "segment": 0,
+   "rows": 500
+  },
+  {
+   "file": "library/normal_25h_run05__seg0.csv",
+   "recording": "normal_25h_run05",
+   "segment": 0,
+   "rows": 500
+  },
+  {
+   "file": "library/normal_25h_run06__seg0.csv",
+   "recording": "normal_25h_run06",
+   "segment": 0,
+   "rows": 500
+  },
+  {
+   "file": "library/normal_25h_run07__seg0.csv",
+   "recording": "normal_25h_run07",
+   "segment": 0,
+   "rows": 500
+  },
+  {
+   "file": "library/normal_25h_run08__seg0.csv",
+   "recording": "normal_25h_run08",
+   "segment": 0,
+   "rows": 500
+  },
+  {
+   "file": "library/normal_25h_run09__seg0.csv",
+   "recording": "normal_25h_run09",
+   "segment": 0,
+   "rows": 500
+  },
+  {
+   "file": "library/normal_25h_run10__seg0.csv",
+   "recording": "normal_25h_run10",
+   "segment": 0,
+   "rows": 500
+  }
+ ],
+ "validation": [
+  {
+   "file": "validation/validation_normal.csv",
+   "labels": "labels/validation_normal_labels.csv",
+   "recordings": [
+    "normal_48h_run41",
+    "normal_48h_run44",
+    "normal_48h_run45",
+    "normal_48h_run46",
+    "normal_48h_run47"
+   ],
+   "rows": 4800,
+   "normal": 4800,
+   "anomaly": 0
+  },
+  {
+   "file": "validation/validation_incidents_01.csv",
+   "labels": "labels/validation_incidents_01_labels.csv",
+   "recordings": [
+    "idv01_run1",
+    "idv02_run1",
+    "idv05_run1",
+    "idv10_run1",
+    "idv13_run1",
+    "idv15_run1"
+   ],
+   "rows": 5760,
+   "normal": 960,
+   "anomaly": 4800
+  }
+ ],
+ "test": [
+  {
+   "file": "test/test_normal.csv",
+   "labels": "labels/test_normal_labels.csv",
+   "recordings": [
+    "normal_48h_run42"
+   ],
+   "rows": 960,
+   "normal": 960,
+   "anomaly": 0
+  },
+  {
+   "file": "test/test_incidents_01.csv",
+   "labels": "labels/test_incidents_01_labels.csv",
+   "recordings": [
+    "idv01_run2",
+    "idv02_run2",
+    "idv05_run2",
+    "idv10_run2",
+    "idv13_run2",
+    "idv15_run2"
+   ],
+   "rows": 5760,
+   "normal": 960,
+   "anomaly": 4800
+  }
+ ],
+ "delivery": [
+  {
+   "file": "delivery/delivery_01.csv",
+   "labels": "labels/delivery_01_labels.csv",
+   "recordings": [
+    "normal_48h_run43",
+    "idv01_run3",
+    "idv02_run3",
+    "idv05_run3",
+    "idv10_run3",
+    "idv13_run3",
+    "idv15_run3"
+   ],
+   "rows": 6720,
+   "normal": 1920,
+   "anomaly": 4800
+  },
+  {
+   "file": "delivery/calibration.csv",
+   "labels": "labels/calibration_labels.csv",
+   "recordings": [
+    "normal_48h_run41",
+    "normal_48h_run44",
+    "normal_48h_run45",
+    "normal_48h_run46",
+    "normal_48h_run47"
+   ],
+   "rows": 4800,
+   "normal": 4800,
+   "anomaly": 0,
+   "calibration": true
+  }
+ ]
+}

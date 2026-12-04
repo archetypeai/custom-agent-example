@@ -1,0 +1,270 @@
+{
+ "name": "custom Omega AD with capture on TEP",
+ "primary": "anomaly.macro_f1",
+ "values": {
+  "window_size": 48,
+  "step_size": 8,
+  "metric": "l2",
+  "pca_components": 16,
+  "threshold": 1.215,
+  "feature_names": [
+   "std",
+   "range",
+   "slope",
+   "median"
+  ],
+  "output_score": true,
+  "enable_capture": true,
+  "sensor_metadata": {
+   "xmeas_1": {
+    "measures": "A feed (stream 1)",
+    "units": "kscmh",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a measurement"
+   },
+   "xmeas_2": {
+    "measures": "D feed (stream 2)",
+    "units": "kg/h",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a measurement"
+   },
+   "xmeas_3": {
+    "measures": "E feed (stream 3)",
+    "units": "kg/h",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a measurement"
+   },
+   "xmeas_4": {
+    "measures": "A and C feed (stream 4)",
+    "units": "kscmh",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a measurement"
+   },
+   "xmeas_5": {
+    "measures": "recycle flow (stream 8)",
+    "units": "kscmh",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a measurement"
+   },
+   "xmeas_6": {
+    "measures": "reactor feed rate (stream 6)",
+    "units": "kscmh",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a measurement"
+   },
+   "xmeas_7": {
+    "measures": "reactor pressure",
+    "units": "kPa gauge",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a measurement"
+   },
+   "xmeas_8": {
+    "measures": "reactor level",
+    "units": "%",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a measurement"
+   },
+   "xmeas_9": {
+    "measures": "reactor temperature",
+    "units": "degC",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a measurement"
+   },
+   "xmeas_10": {
+    "measures": "purge rate (stream 9)",
+    "units": "kscmh",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a measurement"
+   },
+   "xmeas_11": {
+    "measures": "product separator temperature",
+    "units": "degC",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a measurement"
+   },
+   "xmeas_12": {
+    "measures": "product separator level",
+    "units": "%",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a measurement"
+   },
+   "xmeas_13": {
+    "measures": "product separator pressure",
+    "units": "kPa gauge",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a measurement"
+   },
+   "xmeas_14": {
+    "measures": "product separator underflow (stream 10)",
+    "units": "m3/h",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a measurement"
+   },
+   "xmeas_15": {
+    "measures": "stripper level",
+    "units": "%",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a measurement"
+   },
+   "xmeas_16": {
+    "measures": "stripper pressure",
+    "units": "kPa gauge",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a measurement"
+   },
+   "xmeas_17": {
+    "measures": "stripper underflow (stream 11)",
+    "units": "m3/h",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a measurement"
+   },
+   "xmeas_18": {
+    "measures": "stripper temperature",
+    "units": "degC",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a measurement"
+   },
+   "xmeas_19": {
+    "measures": "stripper steam flow",
+    "units": "kg/h",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a measurement"
+   },
+   "xmeas_20": {
+    "measures": "compressor work",
+    "units": "kW",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a measurement"
+   },
+   "xmeas_21": {
+    "measures": "reactor cooling water outlet temperature",
+    "units": "degC",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a measurement"
+   },
+   "xmeas_22": {
+    "measures": "separator cooling water outlet temperature",
+    "units": "degC",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a measurement"
+   },
+   "xmv_1": {
+    "measures": "D feed flow valve (stream 2)",
+    "units": "%",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a manipulated variable (controller output)"
+   },
+   "xmv_2": {
+    "measures": "E feed flow valve (stream 3)",
+    "units": "%",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a manipulated variable (controller output)"
+   },
+   "xmv_3": {
+    "measures": "A feed flow valve (stream 1)",
+    "units": "%",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a manipulated variable (controller output)"
+   },
+   "xmv_4": {
+    "measures": "A and C feed flow valve (stream 4)",
+    "units": "%",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a manipulated variable (controller output)"
+   },
+   "xmv_5": {
+    "measures": "compressor recycle valve",
+    "units": "%",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a manipulated variable (controller output)"
+   },
+   "xmv_6": {
+    "measures": "purge valve (stream 9)",
+    "units": "%",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a manipulated variable (controller output)"
+   },
+   "xmv_7": {
+    "measures": "separator pot liquid flow valve (stream 10)",
+    "units": "%",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a manipulated variable (controller output)"
+   },
+   "xmv_8": {
+    "measures": "stripper liquid product flow valve (stream 11)",
+    "units": "%",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a manipulated variable (controller output)"
+   },
+   "xmv_9": {
+    "measures": "stripper steam valve",
+    "units": "%",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a manipulated variable (controller output)"
+   },
+   "xmv_10": {
+    "measures": "reactor cooling water flow valve",
+    "units": "%",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a manipulated variable (controller output)"
+   },
+   "xmv_11": {
+    "measures": "condenser cooling water flow valve",
+    "units": "%",
+    "placement": "Tennessee Eastman chemical process",
+    "description": "z-scored with the normal library's mean and standard deviation; a manipulated variable (controller output)"
+   }
+  },
+  "state_definitions": {
+   "anomaly": {
+    "label": "anomaly",
+    "definition": "A window the detector found unlike the plant's normal operation: a process fault such as a feed loss, a step change or a sticking valve may be starting or under way."
+   },
+   "normal": {
+    "label": "normal",
+    "definition": "The plant's normal steady operation, as in the fault-free runs the detector was fitted on."
+   }
+  }
+ },
+ "search_space": {
+  "n_neighbors": {
+   "kind": "value",
+   "spec": {
+    "type": "categorical",
+    "values": [
+     5,
+     10
+    ]
+   }
+  },
+  "interpolation_method": {
+   "kind": "value",
+   "spec": {
+    "type": "categorical",
+    "values": [
+     "linear",
+     "ffill"
+    ]
+   }
+  }
+ },
+ "max_trials": 4,
+ "ground_truth": {
+  "training": {
+   "anomaly": {
+    "from": {
+     "constant": "normal"
+    },
+    "downsampling": "last_record"
+   }
+  },
+  "scored": {
+   "anomaly": {
+    "from": {
+     "column": "label"
+    },
+    "downsampling": "last_record"
+   }
+  }
+ }
+}
