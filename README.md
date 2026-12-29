@@ -34,20 +34,22 @@ data/
   tep/                                      Tennessee Eastman role files: library/, validation/, test/, delivery/, labels/, manifest.json, zscore_stats.json (Examples 2 and 4)
 custom_agent.py                             every step: registry, check, create, batch, serve, optimize, promote, eval, cleanup
 explain_detections.py                       Example 4: the interpretation agent in serving
+requirements.txt
 .env.example
 ```
 
-Both scripts use only the Python standard library.
+Both scripts run on the official Python client, [`archetypeai`](https://github.com/archetypeai/python-client).
 
 ## Setup
 
 You need:
 
 - Python 3.10 or later.
-- An Archetype AI API key with the **Developer** or **Admin** role. Creating blueprints may not be available to free-trial organizations.
+- An Archetype AI API key with the **Developer** or **Admin** role, on a full account. The free trial can't create blueprints (403 `capability_locked`), and a custom agent has no other way in.
 
 ```sh
 git clone https://github.com/archetypeai/custom-agent-example && cd custom-agent-example
+pip install -r requirements.txt    # the official Python client
 cp .env.example .env        # set ATAI_API_KEY; ATAI_API_ENDPOINT=https://platform.u1.archetypeai.app/api
 python3 custom_agent.py registry
 ```
@@ -217,7 +219,7 @@ For complete interpretation examples on real equipment, see [interpretation-agen
 
 ## What works on production
 
-Tested on `https://platform.u1.archetypeai.app/api` with a **Developer** key on 2026-12-02 and 2026-12-03.
+Tested on `https://platform.u1.archetypeai.app/api` with a **Developer** key on 2026-12-02 and 2026-12-03. These ran again on 2026-12-29, before and after both scripts moved to the official Python client, with the same results: example 1 in batch and serving; example 2's optimization, eval and batch; example 3's Newton C batch; and example 4, where all 439 detections were identical and one of three explanations was worded differently. Not run again: example 2 in serving and the Newton Fusion blueprints.
 
 | Blueprint | Create | Batch | Serving | Optimize / Eval |
 |---|---|---|---|---|
@@ -269,7 +271,7 @@ Things to check after a batch run:
 ## Cleanup
 
 ```sh
-python3 custom_agent.py --state embed.json cleanup              # cancel open sessions, stop the batch deployment
+python3 custom_agent.py --state embed.json cleanup              # delete the sessions and the batch deployment
 python3 custom_agent.py --state embed.json cleanup --packages   # and delete the package
 ```
 
